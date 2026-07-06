@@ -1,0 +1,177 @@
+[
+  {
+    "id": "faq_01",
+    "title": "Password Reset",
+    "keywords": [
+      "password reset",
+      "forgot password",
+      "reset link",
+      "2FA",
+      "two-factor authentication"
+    ],
+    "content": "Users can reset their password at any time from Settings > Security > Reset Password. Clicking the reset link triggers a one-time email to the address on file; the link inside that email is valid for 30 minutes and can only be used once. If the link has expired, request a new one from the same Settings page rather than reusing the old email.\n\nIf Two-Factor Authentication (2FA) is enabled on the account, the reset flow requires a second verification step after the new password is set. Users will be prompted for a backup code or must approve the request from a previously registered device (phone authenticator app or hardware key). Without one of these, the reset cannot complete, even with a valid password-reset email link — this is by design, to prevent an attacker who has only compromised the inbox from taking over the account.\n\nCommon failure modes: (1) the reset email lands in spam or a corporate spam filter strips the link entirely — advise the user to check spam and, if using a corporate domain, ask their IT team to allowlist mail from our notifications domain; (2) the user clicks an old link from a previous reset attempt — only the most recently issued link is valid, all earlier ones are invalidated the moment a new one is requested; (3) the account has 2FA enabled but the user no longer has their backup codes or registered device — see the separate article on lost 2FA backup codes, which requires a manual support override rather than the standard self-serve flow.\n\nFor security reasons, support agents can never read or reset a user's password directly. The only actions an agent can take are: resending the reset email, and — after identity verification — manually clearing a 2FA lockout so the user can complete the standard reset flow themselves."
+  },
+  {
+    "id": "faq_02",
+    "title": "Email Verification Failed",
+    "keywords": [
+      "email verification",
+      "verification link expired",
+      "resend verification email",
+      "confirmation email",
+      "email address change"
+    ],
+    "content": "New accounts and email-address changes both require verification via a confirmation link sent to the address being added. The message 'Verification link expired' appears when the user clicks a confirmation link more than 10 minutes after it was issued. This short window is intentional and cannot be extended — it's designed to limit the blast radius if a confirmation email is ever forwarded or intercepted.\n\nTo resolve an expired link, the user should go to Profile > Email and click 'Resend verification email.' This invalidates any previously issued links for that address and issues a new one with a fresh 10-minute window. Only the most recent link will ever work; clicking an older one after requesting a new send will always show the expired-link error, which is a frequent source of confusion when users have multiple browser tabs open from earlier attempts.\n\nOther causes of verification failure, beyond simple expiry, include: the email being addressed to a typo'd domain (the system will silently accept an invalid-but-well-formed address at signup, so always double check the address under Profile > Email before resending); corporate mail gateways that rewrite or strip links from third-party senders; and, occasionally, the user attempting to verify an address that is already verified and attached to a different account, which will return a distinct 'address already in use' error rather than 'link expired.'\n\nIf a user reports repeated failures even immediately after a fresh resend (i.e., well within the 10-minute window), check whether their organization uses an email security gateway that pre-fetches links for scanning — this can consume the single-use link before the human user ever clicks it. The workaround is to add the verification sender to the gateway's allowlist, or to have an admin manually verify the address from the Admin Portal."
+  },
+  {
+    "id": "faq_03",
+    "title": "Billing and Subscription",
+    "keywords": [
+      "billing",
+      "subscription",
+      "plan tiers",
+      "invoice",
+      "payment methods",
+      "prorated billing",
+      "downgrade",
+      "upgrade",
+      "Enterprise pricing"
+    ],
+    "content": "We offer three subscription tiers. The Basic plan is $10 per user per month and includes core product functionality, standard support (business hours, 24-48 hour response target), and community documentation access. The Pro plan is $25 per user per month and adds audit logs, SSO/SAML integration, priority support with a 4-hour response target, and higher API rate limits. The Enterprise plan is custom-priced and includes a dedicated Service Level Agreement (SLA), a named dedicated support contact, custom contract terms, and optional on-premise or private-cloud deployment.\n\nBilling is calculated per active seat and prorated to the day when users are added or removed mid-cycle. Downgrades (e.g., Pro to Basic) take effect at the start of the next billing cycle rather than immediately, so any Pro-only features (SSO, audit logs) remain available until that cycle rolls over. Upgrades take effect immediately, with the price difference prorated for the remainder of the current cycle.\n\nInvoices are issued monthly or annually depending on the contract selected at signup; annual contracts receive a 15% discount versus paying monthly. Payment methods on file can be updated from Settings > Billing > Payment Methods, and a failed payment triggers three retry attempts over 7 days before the account is moved to a restricted, read-only state (data is never deleted for non-payment).\n\nCommon billing questions from support: 'Why did my invoice go up' is almost always a mid-cycle seat addition being billed on the next cycle's invoice — check the seat history under Settings > Billing > Usage. 'Can we get Enterprise pricing without committing to on-premise deployment' — yes, Enterprise pricing and the SLA are independent of deployment model; on-premise is opt-in. Requests for custom Enterprise quotes should be routed to the sales team rather than handled directly by support."
+  },
+  {
+    "id": "faq_04",
+    "title": "SSO Login Issues",
+    "keywords": [
+      "SSO",
+      "SAML",
+      "single sign-on",
+      "identity provider",
+      "IdP",
+      "metadata",
+      "certificate rotation",
+      "JIT provisioning",
+      "attribute mapping"
+    ],
+    "content": "Single Sign-On (SAML-based) is available on the Pro and Enterprise plans and lets an organization's identity provider (IdP) — Okta, Azure AD, OneLogin, and others — manage authentication centrally. The most common SSO failure is outdated or mismatched SAML metadata: if the IdP rotates its signing certificate, or if the Assertion Consumer Service (ACS) URL changes on our side, existing SSO configurations will start rejecting logins with a generic 'authentication failed' error rather than a specific certificate error.\n\nTo resolve this, an admin should go to Admin Portal > SSO Settings and re-upload the current metadata XML from the identity provider, or re-enter the updated signing certificate and entity ID manually. After updating, it's worth testing with a single test user before assuming the fix has propagated to all users, since some IdPs cache metadata for up to 15 minutes on their end.\n\nA second common failure mode is specific to newly provisioned employees: if just-in-time (JIT) provisioning is not enabled for the SSO connection, new IdP users who have never logged in before will hit an 'account not found' error even though their SSO credentials are otherwise valid — the account genuinely doesn't exist in our system yet. Enabling JIT provisioning under Admin Portal > SSO Settings > Provisioning resolves this by auto-creating an account on first successful SSO login; without it, an admin must manually invite each new user first.\n\nA third failure mode is attribute mapping: if the IdP is not sending the expected email or name attributes in the SAML assertion (often after an IdP-side config change), login will fail with an attribute-mapping error. This requires the customer's IdP administrator to verify the SAML assertion includes the attributes configured under Admin Portal > SSO Settings > Attribute Mapping.\n\nSupport agents cannot see or modify a customer's IdP configuration directly — all fixes on the identity-provider side must be performed by the customer's own IT/IdP administrator. Support can only assist with our side: metadata re-upload, JIT provisioning toggles, and attribute mapping configuration."
+  },
+  {
+    "id": "faq_05",
+    "title": "Exporting Reports",
+    "keywords": [
+      "export reports",
+      "analytics export",
+      "CSV export",
+      "JSON export",
+      "audit report",
+      "usage report",
+      "custom dashboard export"
+    ],
+    "content": "Admins and users with the Reports:Export permission can export audit reports, usage reports, and custom dashboard data from the Analytics tab. Two formats are supported: CSV, which is best for spreadsheet analysis and is the default; and JSON, which preserves nested structure and is recommended for programmatic ingestion into another system.\n\nExports are generated asynchronously rather than streamed directly to the browser — clicking 'Export' queues a background job and the user receives an in-app notification plus an email with a download link once the file is ready. For small date ranges (under roughly 10,000 rows) this typically completes in under a minute; larger exports covering a full year or an entire organization's audit history can take several minutes.\n\nExports over 100 MB are automatically compressed into a .zip archive before the download link is issued, to keep transfer times reasonable and stay under common email attachment limits (the download link itself has no size limit, only the underlying file). Download links expire after 7 days for security reasons; if a user reports a broken or expired link, they need to re-run the export rather than requesting a new link for the same job, since the underlying file is deleted from temporary storage after expiry.\n\nA frequent support question is why an export appears to be missing rows compared to what's visible in the dashboard: dashboards apply the currently selected date-range and filter set, and the export only includes data matching those same filters at the moment 'Export' was clicked — encourage users to double check their filter panel before exporting if the row count looks off. Custom field data is included in JSON exports but only appears in CSV exports if the user explicitly adds those columns via the column picker before exporting, since CSV has no support for arbitrary nested fields."
+  },
+  {
+    "id": "faq_06",
+    "title": "API Rate Limits",
+    "keywords": [
+      "API rate limit",
+      "429 error",
+      "Retry-After header",
+      "batch endpoint",
+      "per-key limit",
+      "Pro plan limit",
+      "Enterprise plan limit"
+    ],
+    "content": "Every API key is rate-limited to 200 requests per minute by default, measured as a rolling window rather than a fixed per-minute bucket. Requests beyond the limit receive an HTTP 429 response with a Retry-After header indicating how many seconds to wait before the next request is likely to succeed; well-behaved clients should respect this header rather than retrying immediately, which only extends the throttling window.\n\nRate limits are applied per API key, not per account, so an organization with multiple integrations (e.g., a CI pipeline and a nightly reporting job) using separate keys will have independent limits for each. This is also why rotating a rate-limited key to a brand-new key temporarily works around a limit — though we discourage this as a long-term strategy since it defeats the purpose of the limit and can trigger abuse-detection flags on the account.\n\nFor bulk data operations — importing large customer lists, syncing historical records, or backfilling data — use the dedicated /batch endpoint instead of looping over the standard per-record endpoints. /batch accepts up to 10,000 records in a single request, is exempt from the standard 200-req/min limit (it has its own, much higher, per-payload-size limit instead), and returns a per-record success/failure breakdown so partial failures in a large batch don't require re-submitting the entire payload.\n\nPro and Enterprise plans receive a higher default rate limit (1,000 and 5,000 requests/minute respectively) automatically — no support ticket needed, this is tied to the plan tier. If a Pro or Enterprise customer is still hitting 429s at a rate that seems inconsistent with their plan's documented limit, check Admin Portal > API Keys > Usage for a per-key breakdown before escalating, since occasionally a single misbehaving integration (e.g., a retry loop with no backoff) accounts for the vast majority of a shared key's traffic."
+  },
+  {
+    "id": "faq_07",
+    "title": "System Outage Notification",
+    "keywords": [
+      "system outage",
+      "maintenance window",
+      "status page",
+      "incident updates",
+      "email subscription",
+      "RSS feed"
+    ],
+    "content": "All planned maintenance windows and unplanned outages are posted in real time to status.productgenie.io, which is hosted independently of our main application infrastructure specifically so it remains reachable even during a full platform outage. Each incident on the status page includes a timeline of updates, the components affected (e.g., API, web app, SSO), and current status (investigating, identified, monitoring, resolved).\n\nUsers can subscribe to updates via email or an RSS feed, both linked from the top of the status page; email subscribers receive a notification each time an incident's status changes, not just at creation and resolution, so subscribing does mean a moderate volume of email during a longer incident. There is currently no SMS or push-notification channel — email and RSS are the only subscription options.\n\nPlanned maintenance is posted to the status page at least 48 hours in advance for anything expected to cause visible downtime or degraded performance, and typically scheduled during low-traffic windows (weekends, off-peak hours in our primary customer regions). Maintenance that has no expected customer-visible impact is not posted, to avoid alert fatigue on the status page.\n\nWhen a customer reports 'the app is down' or reports errors that might be outage-related, the first troubleshooting step should always be checking the current status page rather than assuming it's an account-specific issue — this avoids duplicate investigation of a widely-known incident. If the status page shows all-clear but the customer's issue persists, that's a strong signal the problem is account-specific (e.g., a expired SSO certificate, a billing hold) rather than a platform-wide outage, and should be triaged accordingly rather than referred to the outage channel."
+  },
+  {
+    "id": "faq_08",
+    "title": "Dark Mode Not Saving",
+    "keywords": [
+      "dark mode",
+      "appearance preference",
+      "local storage",
+      "browser extension conflict",
+      "Safari ITP",
+      "preference not persisting"
+    ],
+    "content": "Dark mode preference is stored per-device in local browser storage rather than synced to the user's account server-side, which is a deliberate design choice so that a shared or public computer doesn't silently apply one person's appearance preference to the next person who logs in on that machine. This also means the same user will need to set dark mode independently on each browser and each device — this is expected behavior, not a bug, and is worth explaining clearly since it's a frequent point of confusion.\n\nThe most common cause of dark mode 'not saving' (reverting to light mode after a refresh or a new session) is the browser clearing local storage — either automatically, due to privacy settings like Safari's Intelligent Tracking Prevention or a browser extension that clears storage on exit, or manually, if the user has previously cleared their browsing data. Ask the user to check whether their browser is configured to clear cookies/site data on close, and to allowlist our domain if so.\n\nA second common cause is a conflicting browser extension — dark-mode-forcing extensions (which invert page colors at the browser level) can interact unpredictably with our own dark mode toggle, sometimes causing the preference to appear to reset when it's actually the extension re-applying its own override on top of our light-mode styling. Ask the user to temporarily disable any such extensions and test again before concluding our toggle itself is broken.\n\nIf neither of the above applies and the preference is still not persisting within the same browser session (not just across sessions), that does indicate a genuine bug rather than expected behavior or an environmental factor, and should be escalated to engineering with the browser name/version and any relevant console errors."
+  },
+  {
+    "id": "faq_09",
+    "title": "Email Templates Not Loading",
+    "keywords": [
+      "email templates",
+      "template cache",
+      "merge fields",
+      "custom fields",
+      "template editor",
+      "stale cache"
+    ],
+    "content": "Custom email templates (used for notifications, invites, and automated customer-facing messages) are rendered from a per-organization template cache that refreshes automatically every 15 minutes, and immediately whenever a template is edited and saved. 'Templates not loading' almost always means the cache is stale relative to a very recent edit, rather than the templates being lost or corrupted.\n\nThe fastest fix is Settings > Notifications > Rebuild Template Cache, which forces an immediate cache refresh rather than waiting for the next automatic cycle — this resolves the vast majority of reported cases. A simple hard-refresh of the browser page (not just a normal reload) is also worth trying first, since some browsers aggressively cache the template editor's preview pane client-side even after the server-side cache has updated.\n\nIf rebuilding the cache doesn't resolve it, check whether the template contains a syntax error in its merge-field placeholders (e.g., {{user.name} with a missing closing brace) — malformed merge fields can cause the template renderer to silently fall back to a blank or default template rather than surfacing a visible error to the editor, which looks identical to a caching problem from the user's perspective but requires fixing the template content itself, not the cache.\n\nA third, rarer cause is a template referencing a custom field that has since been deleted or renamed at the organization level — the renderer can't resolve the reference and again falls back silently. Cross-check any custom merge fields in the affected template against Settings > Custom Fields to confirm they still exist under the same name before escalating this as a platform bug."
+  },
+  {
+    "id": "faq_10",
+    "title": "CSV Upload Timeout",
+    "keywords": [
+      "CSV upload",
+      "bulk import",
+      "data migration",
+      "timeout error",
+      "file size limit",
+      "malformed CSV",
+      "background job"
+    ],
+    "content": "CSV imports (for bulk user provisioning, bulk record creation, or data migration) are processed synchronously in the browser for files under roughly 10 MB, and asynchronously as a background job for larger files. Files over 50 MB — especially on slower or unstable connections — are the most common source of upload timeouts, since the synchronous upload path has a hard 60-second request timeout that a large file on a slow connection can easily exceed.\n\nThe recommended fix is to split large CSVs into batches of under 25 MB each and upload them sequentially, which both avoids the timeout and makes it much easier to isolate which specific rows caused a failure if one batch errors out. For recurring or programmatic bulk imports (rather than one-off manual uploads), the /batch API endpoint is a better fit than the CSV upload UI entirely — it accepts up to 10,000 structured records per request, isn't subject to the same request timeout, and returns granular per-record success/failure results.\n\nA second, less obvious cause of upload failures that presents identically to a timeout is a malformed CSV — inconsistent column counts between rows, an unexpected encoding (non-UTF-8 files, especially exports from older versions of Excel, are a frequent culprit), or a byte-order-mark (BOM) character at the start of the file confusing the column-header parser. If a small test file (a few rows) also fails immediately rather than hanging, that points to a formatting issue rather than a true timeout, and the user should be asked to re-save the file as UTF-8 CSV and verify column consistency before re-attempting a large upload.\n\nUploads that fail partway through a background job (rather than timing out outright) will show a partial-completion status with a downloadable error report listing exactly which rows failed and why — always check this report before assuming the entire import needs to be redone, since re-uploading only the failed rows is usually sufficient."
+  },
+  {
+    "id": "faq_11",
+    "title": "Lost Two-Factor Backup Codes",
+    "keywords": [
+      "2FA backup codes",
+      "lost backup codes",
+      "two-factor authentication reset",
+      "manual override",
+      "identity verification"
+    ],
+    "content": "Two-Factor Authentication (2FA) backup codes are issued as a set of 10 single-use codes when 2FA is first enabled, specifically for situations where the user's primary registered device (authenticator app or hardware key) is unavailable — lost phone, factory reset, broken hardware key, and so on. Each backup code can only be used once and users are strongly encouraged to store them somewhere durable (a password manager, printed and stored securely) rather than only as a screenshot on the same phone that has the authenticator app, which offers no redundancy if that device is lost.\n\nIf a user has lost both their registered device and their backup codes, they cannot self-serve a 2FA reset — this is intentional, since allowing any account-recovery path that bypasses 2FA entirely would defeat the purpose of having it. Instead, the user must contact support directly for a manual override.\n\nThe manual override process requires verifying the user's identity through channels independent of the compromised account — typically confirming account details that wouldn't be visible to an attacker who has only compromised the login email (billing details on file, organization admin confirmation for business accounts, or a government-issued ID check for higher-risk cases). Support agents should never perform a 2FA override based solely on a request from the account's registered email address, since email compromise is one of the most common precursors to this exact support request being fraudulent.\n\nOnce identity is verified, support can clear the 2FA requirement on the account for a single login attempt, after which the user is prompted to set up 2FA again from scratch (new registered device, new backup codes) rather than the old configuration being restored — old backup codes and the old registered device registration are permanently invalidated as part of the override, not reactivated."
+  },
+  {
+    "id": "faq_12",
+    "title": "Mobile App Crash on Login",
+    "keywords": [
+      "mobile app crash",
+      "login crash",
+      "app version mismatch",
+      "backend API change",
+      "cache corruption",
+      "crash log collection"
+    ],
+    "content": "The most common cause of a crash immediately on login (as opposed to a crash somewhere later in the app) is running an outdated version of the mobile app against a newer version of the backend API — we maintain backward compatibility for most endpoints, but occasionally a login-flow change (e.g., adding a new 2FA step or SSO redirect type) requires a minimum app version, and older versions crash rather than gracefully failing when they receive a response shape they don't recognize.\n\nThe first troubleshooting step should always be confirming the user is on the latest app version from the App Store or Google Play Store, and if not, having them update before further debugging — this resolves the large majority of reported login crashes. After updating, also have the user fully force-quit and relaunch the app rather than just backgrounding and reopening it, since some crash states persist in memory even after an update installs.\n\nIf the user is already on the latest version and the crash persists, the next step is clearing the app's local cache (Settings > Apps > [App Name] > Storage > Clear Cache on Android; on iOS this requires a full uninstall/reinstall since iOS doesn't expose a cache-clear option) — a corrupted local cache from a previous session, especially one that includes stale SSO or 2FA session tokens, is the second most common cause and again presents as an immediate crash on login rather than any more specific error.\n\nIf clearing cache/reinstalling doesn't resolve it, collect a crash log: on iOS this is under Settings > Privacy > Analytics & Improvements > Analytics Data, filtered for the app name; on Android it can be retrieved via adb logcat if the user is willing/able, or via the in-app 'Send Diagnostic Report' option under Settings > Help, if the app is able to launch far enough to reach that screen. Escalate to engineering with the crash log, exact app version, device model, and OS version — crashes with no available update/cache-clear fix are almost always device- or OS-version-specific edge cases rather than a universal regression."
+  },
+  {
+    "id": "faq_13",
+    "title": "Slack Integration Not Syncing",
+    "keywords": [
+      "Slack integration",
+      "Slack notifications",
+      "Slack OAuth token",
+      "Slack channel mapping",
+      "Slack bot membership",
+      "Slack event subscriptions"
+    ],
+    "content": "The Slack integration relies on a workspace-level OAuth token that is issued when an admin first connects Slack under Settings > Integrations > Slack, and that token can be revoked from the Slack side (by a Slack workspace admin, or automatically by Slack's own security systems) without any corresponding notification on our end — this is the most common cause of notifications silently stopping without any visible error in our app.\n\nThe fix is to reauthorize the integration: Settings > Integrations > Slack > Reconnect, which walks the admin through Slack's OAuth consent screen again and issues a fresh token. This is safe to do even if the existing connection appears to be working, since reauthorizing doesn't affect any existing channel-mapping configuration — those mappings (which of our event types post to which Slack channel) are preserved across a reconnect.\n\nA second common cause, distinct from an expired token, is a change on the Slack workspace side: if the target channel for notifications has been archived, renamed, or deleted, or if the bot user was removed from the channel (even if the integration itself is still connected and valid), messages will silently fail to deliver to that specific channel while the rest of the integration continues working normally. Check Settings > Integrations > Slack > Channel Mapping and confirm the mapped channel still exists and that the bot is still a member of it; re-inviting the bot with /invite @ourappname in the Slack channel itself resolves this without needing a full reconnect.\n\nIf notifications are missing for only some event types rather than all of them, check whether those specific event types are enabled under Settings > Integrations > Slack > Event Subscriptions — this is a per-event-type toggle separate from the overall connection status, and a partially configured integration (connected, but with only some events subscribed) is a frequent source of 'it's not syncing everything' reports that aren't actually a sync failure at all."
+  }
+]
