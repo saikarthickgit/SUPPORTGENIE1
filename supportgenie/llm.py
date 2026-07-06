@@ -1,15 +1,4 @@
-"""Chat model resolution.
 
-The only backend is a locally-running open-source model via **Ollama**
-(`ChatOllama` — llama3.1, qwen2.5, mistral, etc., your choice via
-`OLLAMA_MODEL`).
-
-If Ollama isn't available, `None` is returned and the RAG node falls back
-to a deterministic, extractive answer built directly from the retrieved
-chunks (see `graph/nodes.py`). That keeps the graph itself simple: nodes
-call `resolve_chat_model()` once and branch on whether they got a real
-`BaseChatModel` back.
-"""
 from __future__ import annotations
 
 import requests

@@ -1,6 +1,5 @@
 # Base Streamlit theme — dark, enterprise-AI aesthetic (inspired by trase.ai).
-# Combined with the custom CSS injected in app.py for the parts Streamlit's
-# theme system doesn't cover (gradients, pill badges, custom card borders).
+
 [theme]
 base = "dark"
 primaryColor = "#4F7CFF"

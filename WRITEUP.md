@@ -44,15 +44,4 @@ exposes per-method scores in `Document.metadata` that `EnsembleRetriever`
 never surfaced but that the confidence/citation-noise filtering genuinely
 needs.
 
-**What I'd improve with one more hour:** swap `TicketStore`'s in-memory
-dict for SQLite/Postgres (the method signatures — create/get/list/update/
-escalate/resolve/reopen/delete — are already storage-agnostic, so this is
-one file); add LangSmith tracing, which is a couple of env vars given this
-stack, for real observability into per-node latency and retrieval quality
-in production; build a small labeled eval set to regression-test retrieval
-precision and citation accuracy whenever the KB or RRF weighting changes,
-rather than spot-checking examples by hand; and offer LLM-driven tool
-selection (`llm.bind_tools(...)` + LangGraph's prebuilt `ToolNode`) as an
-alternate router for teams that specifically want the model choosing
-between ticket operations instead of the current deterministic regex
-classifier.
+

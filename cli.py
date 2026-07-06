@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
 """Terminal chat client for SupportGenie (no browser required)."""
 import json
-import sys
-import uuid
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
+from supportgenie.agent import VALID_SEVERITIES, SupportGenieAgent
 
-from supportgenie.agent import SupportGenieAgent  # noqa: E402
 
-KB_PATH = Path(__file__).parent / "data" / "kb_seed" / "support_kb.json"
+def prompt_for_ticket(agent):
+    print("Please enter the following details:")
+    title = input("  Title: ").strip()
+    while True:
+        severity = input(f"  Severity {VALID_SEVERITIES}: ").strip().title()
+        if severity in VALID_SEVERITIES:
+            break
+        print(f"  Please enter one of {VALID_SEVERITIES}.")
+    summary = input("  Summary: ").strip()
+    return agent.open_ticket(title, severity, summary)
 
 
 def main():
-    agent = SupportGenieAgent(KB_PATH)
-    thread_id = str(uuid.uuid4())
-    print(f"SupportGenie ready. LLM backend: {agent.llm_backend} | Retrieval: {agent.retrieval_mode}")
-    print(
-        "Type a support question, or: 'open a ticket ...', 'escalate it', "
-        "'resolve it', 'reopen it', 'delete it', 'list tickets' / 'quit'.\n"
-    )
+    agent = SupportGenieAgent()
+    print(f"SupportGenie ready. LLM: {agent.llm_backend}")
+    print('Ask a support question, or say "create a ticket". Type "quit" to exit.\n')
 
     while True:
         try:
@@ -31,12 +32,15 @@ def main():
         if message.lower() in {"quit", "exit"}:
             break
 
-        turn = agent.chat(message, thread_id=thread_id)
+        turn = agent.chat(message)
+        if turn.needs_ticket_form:
+            turn = prompt_for_ticket(agent)
         print(f"SupportGenie: {turn.content}")
+        if turn.citations:
+            sources = ", ".join(f"[{c['id']}] {c['title']}" for c in turn.citations)
+            print(f"Sources: {sources}")
         if turn.ticket:
             print(json.dumps(turn.ticket, indent=2))
-        if turn.tickets:
-            print(json.dumps(turn.tickets, indent=2))
         print()
 
 
